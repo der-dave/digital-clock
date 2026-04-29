@@ -5,6 +5,8 @@
 #include "pushButton.h"
 
 void pushButtonSetup() {
+  Serial.println("pushButton.cpp - pushButtonSetup()");
+
   btnMenu.begin(
     // Kurzer Druck
     []() {

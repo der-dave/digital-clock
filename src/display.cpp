@@ -50,6 +50,8 @@ void brightnessUp() {
 }
 
 void displaySetup() {
+  Serial.println("display.cpp - displaySetup()");
+
   display.setBrightness(loadBrightness());  // use saved value vom eeprom
   // Initiale Uhrzeit anzeigen
   showTime(display, rtc.getHour(), rtc.getMinute(), true);

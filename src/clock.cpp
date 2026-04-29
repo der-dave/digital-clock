@@ -17,6 +17,8 @@ void onRtcTick() {
 }
 
 void clockSetup() {
+  Serial.println("clock.cpp - clockSetup()");
+
   rtc.begin();
 }
 

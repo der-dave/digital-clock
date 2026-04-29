@@ -1,44 +1,44 @@
 // wifi.cpp
+
 #include <ESP8266WiFi.h>
 #include <time.h>
 #include "wifi.h"
 #include "globals.h"
 
-#define NTP_SERVER   "pool.ntp.org"
-#define NTP_TIMEZONE "CET-1CEST,M3.5.0,M10.5.0/3"
+#define NTP_SERVER     "pool.ntp.org"
+#define NTP_TIMEZONE   "CET-1CEST,M3.5.0,M10.5.0/3"
 #define WIFI_TIMEOUT_S 60
+
+static bool _portalRunning = false;
+static bool _syncDone      = false;
 
 // ── Portal-Callback ───────────────────────────────────────────────────────────
 void onPortalStart(WiFiManager*) {
   Serial.println("WiFiManager Portal gestartet");
   showLabel(display, "CFG ");
+  _portalRunning = true;
 }
 
-// ── Setup: einmalig beim Start, blockierend ───────────────────────────────────
+// ── Setup ─────────────────────────────────────────────────────────────────────
 void wifiSetup() {
-  WiFi.persistent(false);  // kein EEPROM-Konflikt
-  WiFi.mode(WIFI_STA);
+  Serial.println("wifi.cpp - wifiSetup()");
 
+  WiFi.mode(WIFI_STA);          // wie im funktionierenden Beispiel
+
+  wm.setConfigPortalBlocking(false);  // non-blocking
   wm.setConfigPortalTimeout(WIFI_TIMEOUT_S);
-  wm.setConfigPortalBlocking(true);  // blockierend – Display-Problem vermeiden
   wm.setAPCallback(onPortalStart);
 
   showLabel(display, "conn");
-  bool connected = wm.autoConnect("WILHELM 1");
 
-  if (connected) {
+  if (wm.autoConnect("WILHELM 1")) {
     Serial.println("WLAN verbunden – starte NTP-Sync");
     wifiSyncNTP();
+    _syncDone = true;
   } else {
-    Serial.println("Kein WLAN – starte offline");
-    showLabel(display, "oFFL");
-    delay(2000);
+    Serial.println("Configportal running");
+    // Portal läuft – wm.process() in wifiLoop() übernimmt ab jetzt
   }
-
-  // WLAN nach Sync dauerhaft abschalten
-  WiFi.disconnect(false);
-  WiFi.mode(WIFI_OFF);
-  Serial.println("WLAN abgeschaltet");
 }
 
 // ── NTP-Sync ──────────────────────────────────────────────────────────────────
@@ -48,7 +48,6 @@ void wifiSyncNTP() {
 
   configTzTime(NTP_TIMEZONE, NTP_SERVER);
 
-  // Warten bis echter NTP-Timestamp (kein 1970-Dummy)
   uint8_t attempts = 0;
   time_t  now      = 0;
   while (now < 1700000000UL && attempts < 40) {
@@ -69,6 +68,11 @@ void wifiSyncNTP() {
     showLabel(display, "Err ");
     delay(2000);
   }
+
+  // WLAN nach Sync abschalten
+  WiFi.disconnect(false);
+  WiFi.mode(WIFI_OFF);
+  Serial.println("WLAN abgeschaltet");
 }
 
 // ── WLAN-Reset über Menü ──────────────────────────────────────────────────────
@@ -81,7 +85,17 @@ void wifiResetAndRestart() {
   ESP.restart();
 }
 
-// ── Loop: nichts mehr zu tun ──────────────────────────────────────────────────
+// ── Loop ──────────────────────────────────────────────────────────────────────
 void wifiLoop() {
-  // kein automatischer Reconnect gewünscht
+  if (_syncDone) return;  // Sync bereits erledigt – nichts mehr zu tun
+
+  wm.process();           // Portal am Leben halten (non-blocking)
+
+  // Verbindung kam asynchron zustande (nach Portal-Konfiguration)?
+  if (WiFi.status() == WL_CONNECTED) {
+    _portalRunning = false;
+    Serial.println("WLAN verbunden (nach Portal) – starte NTP-Sync");
+    wifiSyncNTP();
+    _syncDone = true;
+  }
 }

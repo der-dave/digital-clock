@@ -65,6 +65,7 @@ Folgende Arduino-Bibliotheken werden benötigt:
 | TM1637Display | [avishorp/TM1637](https://github.com/avishorp/TM1637) |
 | DS3231-RTC | [hasenradball/DS3231-RTC](https://github.com/hasenradball/DS3231-RTC) |
 | WiFiManager | [tzapu/WiFiManager](https://github.com/tzapu/WiFiManager) |
+| Preferences | [vshymanskyy/Preferences](https://github.com/vshymanskyy/Preferences) |
 
 ---
 
