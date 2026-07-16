@@ -83,7 +83,7 @@ src/
 └── lib/
     ├── Button.h           – Interrupt-basierte Button-Klasse (inkl. Long-Press)
     ├── Menu.h             – Generische Menü-Klasse (Zustandsautomat)
-    └── RTC.h              – RTC-Klasse mit 1-Hz-Interrupt
+    └── RTC.h              – RTC-Klasse mit 1-Hz-Software-Timer
 ```
 
 ---
