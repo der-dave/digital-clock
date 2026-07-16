@@ -19,10 +19,9 @@ Claude AI von Anthropic half mir dabei, meine Ansprüche und Ideen umzusetzen.
 | Signal | GPIO | Wemos Pin |
 |---|---|---|
 | TM1637 CLK | 14 | D5 |
-| TM1637 DIO | 16 | D0 |
+| TM1637 DIO | 0 | D3 |
 | DS3231 SDA | 4 | D2 (I2C) |
 | DS3231 SCL | 5 | D1 (I2C) |
-| DS3231 INT/SQW | 15 | D8 |
 | Button Menü | 12 | D6 |
 | Button Enter | 13 | D7 |
 
@@ -58,14 +57,14 @@ Uhr (Standardanzeige)
 
 ## Bibliotheken
 
-Folgende Arduino-Bibliotheken werden benötigt:
+Folgende Arduino-Bibliotheken werden in der jeweiligen Version benötigt: (❗wichtig und unbedingt beachten❗)
 
-| Bibliothek | Link |
-|---|---|
-| TM1637Display | [avishorp/TM1637](https://github.com/avishorp/TM1637) |
-| DS3231-RTC | [hasenradball/DS3231-RTC](https://github.com/hasenradball/DS3231-RTC) |
-| WiFiManager | [tzapu/WiFiManager](https://github.com/tzapu/WiFiManager) |
-| Preferences | [vshymanskyy/Preferences](https://github.com/vshymanskyy/Preferences) |
+| Bibliothek | Version | Link |
+|---|---|---|
+| TM1637Display | 1.2.0 | [avishorp/TM1637](https://github.com/avishorp/TM1637) |
+| ⚠️ DS3231-RTC | 1.1.0 | [hasenradball/DS3231-RTC](https://github.com/hasenradball/DS3231-RTC/releases/tag/v1.1.0) |
+| WiFiManager | 2.0.17 | [tzapu/WiFiManager](https://github.com/tzapu/WiFiManager) |
+| Preferences | 2.2.2 | [vshymanskyy/Preferences](https://github.com/vshymanskyy/Preferences) |
 
 ---
 
