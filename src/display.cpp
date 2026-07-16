@@ -40,7 +40,7 @@ void showBrightness() {
   segs[3] = charToSeg('0' + currentBrightness);
 
   display.setSegments(segs);  // 1. Übertragung: Helligkeit wird aktiv
-  display.setSegments(segs);  // ✅ 2. Übertragung: mit neuer Helligkeit dargestellt
+  display.setSegments(segs);  // 2. Übertragung: mit neuer Helligkeit dargestellt
 }
 
 void brightnessUp() {

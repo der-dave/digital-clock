@@ -9,7 +9,7 @@
 Button        btnMenu(BTN_MENU);
 Button        btnEnter(BTN_ENTER);
 TM1637Display display(CLK, DIO);
-RTC           rtc(RTC_INT_PIN, onRtcTick);
+RTC           rtc(onRtcTick);
 WiFiManager   wm;
 
 MenuItem mainMenuItems[] = {

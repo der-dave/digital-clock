@@ -10,8 +10,7 @@
 
 // ── Pin-Definitionen ──────────────────────────────────────────────────────────
 #define CLK 14          // pin 14 / D5  TM1637
-#define DIO 16          // pin 16 / D0  TM1637
-#define RTC_INT_PIN 15  // pin 15 / D8  DS3231 INT/SQW
+#define DIO 0           // pin  0 / D3  TM1637
 #define BTN_MENU  12    // pin 12 / D6  menu / left button
 #define BTN_ENTER 13    // pin 13 / D7  enter / right button
 

@@ -30,7 +30,7 @@ public:
     // ── Press-Event aus ISR verarbeiten ───────────────────────────────────
     if (_pressedPending) {
       _pressedPending = false;
-      _pressStart     = now;   // ✅ pressStart sicher im loop()-Kontext setzen
+      _pressStart     = now;   // pressStart sicher im loop()-Kontext setzen
       _longPressFired = false;
       if (_onPress) _onPress();
     }
@@ -66,7 +66,7 @@ private:
   volatile bool _releasedPending = false;
   volatile bool _longPressFired  = false;
 
-  // ✅ NICHT volatile – wird nur in update() (loop-Kontext) geschrieben/gelesen
+  // NICHT volatile – wird nur in update() (loop-Kontext) geschrieben/gelesen
   unsigned long _pressStart    = 0;
   unsigned long _lastInterrupt = 0;
 

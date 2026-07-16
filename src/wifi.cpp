@@ -7,7 +7,7 @@
 
 #define NTP_SERVER     "pool.ntp.org"
 #define NTP_TIMEZONE   "CET-1CEST,M3.5.0,M10.5.0/3"
-#define WIFI_TIMEOUT_S 60
+#define WIFI_TIMEOUT_S 120
 
 static bool _portalRunning = false;
 static bool _syncDone      = false;
