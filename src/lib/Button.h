@@ -1,4 +1,6 @@
-// Button.h
+// lib/Button.h
+// Interrupt-basierte Button-Klasse für ESP8266
+// Unterstützt: kurzer Druck, Loslassen, langer Druck
 
 #pragma once
 #include <Arduino.h>
@@ -7,47 +9,54 @@ class Button {
 public:
   using Callback = void (*)();
 
-  Button(uint8_t pin, unsigned long debounceMs = 50, unsigned long longPressMs = 800)
+  Button(uint8_t pin,
+         unsigned long debounceMs  = 50,
+         unsigned long longPressMs = 2000)
     : _pin(pin), _debounceMs(debounceMs), _longPressMs(longPressMs) {}
 
-  void begin(Callback onPress = nullptr,
-             Callback onRelease = nullptr,
+  void begin(Callback onPress     = nullptr,
+             Callback onRelease   = nullptr,
              Callback onLongPress = nullptr) {
     _onPress     = onPress;
     _onRelease   = onRelease;
     _onLongPress = onLongPress;
     pinMode(_pin, INPUT_PULLUP);
-    attachInterruptArg(
-      digitalPinToInterrupt(_pin),
-      _isr, this,
-      CHANGE
-    );
+    attachInterruptArg(digitalPinToInterrupt(_pin), _isr, this, CHANGE);
   }
 
   void update() {
     unsigned long now = millis();
 
-    // ── Press-Event aus ISR verarbeiten ───────────────────────────────────
+    // ── Press verarbeiten ────────────────────────────────────────────────────
     if (_pressedPending) {
       _pressedPending = false;
-      _pressStart     = now;   // pressStart sicher im loop()-Kontext setzen
       _longPressFired = false;
+      _pressStart     = now;
       if (_onPress) _onPress();
     }
 
-    // ── Release-Event aus ISR verarbeiten ─────────────────────────────────
-    if (_releasedPending) {
-      _releasedPending = false;
-      if (_onRelease) _onRelease();
-    }
-
-    // ── Long-Press: sicher im loop()-Kontext prüfen ───────────────────────
+    // ── Long-Press prüfen (vor Release, damit nicht geblockt wird) ───────────
     if (_isPressed && !_longPressFired) {
       if (now - _pressStart >= _longPressMs) {
         _longPressFired = true;
         if (_onLongPress) _onLongPress();
       }
     }
+
+    // ── Release verarbeiten ──────────────────────────────────────────────────
+    if (_releasedPending) {
+      _releasedPending = false;
+      if (_onRelease) _onRelease();
+    }
+  }
+
+  // Gepufferte Events verwerfen (z.B. nach blockierenden Phasen wie OTA)
+  void clearPending() {
+    noInterrupts();
+    _pressedPending  = false;
+    _releasedPending = false;
+    _longPressFired  = true;   // verhindert Long-Press aus altem Druck
+    interrupts();
   }
 
   bool isPressed() const { return _isPressed; }
@@ -66,26 +75,29 @@ private:
   volatile bool _releasedPending = false;
   volatile bool _longPressFired  = false;
 
-  // NICHT volatile – wird nur in update() (loop-Kontext) geschrieben/gelesen
-  unsigned long _pressStart    = 0;
+  unsigned long _pressStart    = 0;  // nur in update() → nicht volatile
   unsigned long _lastInterrupt = 0;
 
   static void IRAM_ATTR _isr(void* arg) {
     Button* self = reinterpret_cast<Button*>(arg);
     unsigned long now = millis();
 
-    // Debounce
     if (now - self->_lastInterrupt < self->_debounceMs) return;
-    self->_lastInterrupt = now;
 
-    bool pinHigh = digitalRead(self->_pin);
-
-    if (!pinHigh && !self->_isPressed) {
-      self->_isPressed      = true;
-      self->_pressedPending = true;   // pressStart wird in update() gesetzt
-    } else if (pinHigh && self->_isPressed) {
-      self->_isPressed       = false;
-      self->_releasedPending = true;
+    // Zustand selbst tracken statt auf digitalRead() zu vertrauen
+    // verhindert CHANGE-Probleme auf ESP8266-Klonen
+    if (!self->_isPressed) {
+      if (digitalRead(self->_pin) == LOW) {
+        self->_lastInterrupt  = now;
+        self->_isPressed      = true;
+        self->_pressedPending = true;
+      }
+    } else {
+      if (digitalRead(self->_pin) == HIGH) {
+        self->_lastInterrupt   = now;
+        self->_isPressed       = false;
+        self->_releasedPending = true;
+      }
     }
   }
 };
